@@ -84,8 +84,6 @@ public class AddComment extends JiraOperationExtension {
         }
     }
 
-    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
-
     private String buildComment(Optional<ChangeLogSet.Entry> change, EnvVars environment) {
         String finalComment = commentText;
         finalComment = environment.expand(finalComment);
@@ -107,8 +105,10 @@ public class AddComment extends JiraOperationExtension {
                 "$AUTHOR",
                 (entry.getAuthor() == null ? "null" : entry.getAuthor().getDisplayName()));
         finalComment = StringUtils.replace(finalComment, "$COMMIT_ID", entry.getCommitId());
-        finalComment =
-                StringUtils.replace(finalComment, "$COMMIT_DATE", DATE_FORMAT.format(new Date(entry.getTimestamp())));
+        finalComment = StringUtils.replace(
+                finalComment,
+                "$COMMIT_DATE",
+                new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ").format(new Date(entry.getTimestamp())));
         finalComment = StringUtils.replace(finalComment, "$COMMIT_MESSAGE", message);
         return finalComment;
     }

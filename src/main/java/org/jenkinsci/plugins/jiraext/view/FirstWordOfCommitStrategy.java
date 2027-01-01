@@ -58,7 +58,7 @@ public class FirstWordOfCommitStrategy extends AbstractParsingIssueStrategy {
      * @return
      */
     @Override
-    public List<JiraCommit> getJiraIssuesFromChangeSet(final ChangeLogSet.Entry change) {
+    protected List<JiraCommit> getJiraIssuesFromChangeSet(final ChangeLogSet.Entry change) {
         String msg = change.getMsg();
         String firstWordOfTicket;
         firstWordOfTicket = msg.substring(0, (msg.contains(" ") ? StringUtils.indexOf(msg, " ") : msg.length()));

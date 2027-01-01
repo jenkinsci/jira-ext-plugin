@@ -21,6 +21,7 @@ package org.jenkinsci.plugins.jiraext.svc.impl;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -100,8 +101,7 @@ public final class JiraClientSvcImpl implements JiraClientSvc {
 
     @Override
     public void updateStringField(String jiraIssueKey, String jiraFieldName, String content) throws JiraException {
-        logger.fine("Update ticket: " + jiraIssueKey + " field name: " + jiraFieldName + " with content " + content);
-
+        logger.fine("Update ticket: " + jiraIssueKey + " field name: " + jiraFieldName + " with values " + content);
         JiraClient client = newJiraClient();
         Issue issue = client.getIssue(jiraIssueKey);
         Validate.notNull(issue);
@@ -111,7 +111,8 @@ public final class JiraClientSvcImpl implements JiraClientSvc {
     @Override
     public void updateMultiSelectField(String jiraIssueKey, String jiraFieldName, String... values)
             throws JiraException {
-        logger.fine("Update ticket: " + jiraIssueKey + " field name: " + jiraFieldName + " with values " + values);
+        logger.fine("Update ticket: " + jiraIssueKey + " field name: " + jiraFieldName + " with values "
+                + Arrays.toString(values));
 
         JiraClient client = newJiraClient();
         Issue issue = client.getIssue(jiraIssueKey);

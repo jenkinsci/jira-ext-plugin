@@ -74,7 +74,7 @@ public class MentionedInCommitStrategy extends AbstractParsingIssueStrategy {
      * @return
      */
     @Override
-    public List<JiraCommit> getJiraIssuesFromChangeSet(final ChangeLogSet.Entry change) {
+    protected List<JiraCommit> getJiraIssuesFromChangeSet(final ChangeLogSet.Entry change) {
         final List<JiraCommit> result = new ArrayList<>();
         final List<String> foundTickets = new ArrayList<>();
 

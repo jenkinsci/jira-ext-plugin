@@ -20,13 +20,11 @@ package org.jenkinsci.plugins.jiraext;
 
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import java.io.Serializable;
 
 /**
  * @author dalvizu
  */
-public class GuiceSingleton implements Serializable {
-    private static final long serialVersionUID = -1584374153143256161L;
+public class GuiceSingleton {
     private static GuiceSingleton self;
     private Injector injector;
 

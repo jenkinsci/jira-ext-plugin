@@ -18,7 +18,6 @@
  **************************************************************************/
 package org.jenkinsci.plugins.jiraext.dsl;
 
-import groovy.lang.Closure;
 import hudson.Extension;
 import javaposse.jobdsl.dsl.Context;
 import javaposse.jobdsl.plugin.ContextExtensionPoint;
@@ -34,8 +33,6 @@ import org.jenkinsci.plugins.jiraext.view.SingleTicketStrategy;
 @Extension(optional = true)
 public class IssueStrategyContext extends ContextExtensionPoint implements Context {
     IssueStrategyExtension issueStrategy;
-
-    Closure withXmlClosure;
 
     public void singleIssue(String issueKey) {
         issueStrategy = new SingleTicketStrategy(issueKey);
@@ -58,7 +55,4 @@ public class IssueStrategyContext extends ContextExtensionPoint implements Conte
      *
      * @see <a href="https://github.com/jenkinsci/job-dsl-plugin/wiki/The-Configure-Block">The Configure Block</a>
      */
-    void configure(Closure withXmlClosure) {
-        this.withXmlClosure = withXmlClosure;
-    }
 }
