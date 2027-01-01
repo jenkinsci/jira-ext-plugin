@@ -18,7 +18,6 @@
  **************************************************************************/
 package org.jenkinsci.plugins.jiraext.view;
 
-import org.jvnet.hudson.test.JenkinsRule;
 import static org.mockito.Mockito.*;
 
 import hudson.EnvVars;
@@ -36,6 +35,7 @@ import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
 import org.jenkinsci.plugins.jiraext.svc.JiraClientSvc;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
 /**

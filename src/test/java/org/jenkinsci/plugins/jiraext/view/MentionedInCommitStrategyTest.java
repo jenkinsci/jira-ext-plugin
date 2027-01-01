@@ -18,7 +18,6 @@
  **************************************************************************/
 package org.jenkinsci.plugins.jiraext.view;
 
-import org.jvnet.hudson.test.JenkinsRule;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
@@ -33,6 +32,7 @@ import org.jenkinsci.plugins.jiraext.MockChangeLogUtil;
 import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
 /**
@@ -41,14 +41,14 @@ import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
  */
 @WithJenkins
 public class MentionedInCommitStrategyTest {
-        private JenkinsRule jenkinsRule;
+    private JenkinsRule jenkinsRule;
 
-MentionedInCommitStrategy strategy;
+    MentionedInCommitStrategy strategy;
 
     @BeforeEach
     public void setUp(JenkinsRule jenkinsRule) {
-                this.jenkinsRule = jenkinsRule;
-JiraExtConfig.getGlobalConfig().setPattern("FOO-,BAR-");
+        this.jenkinsRule = jenkinsRule;
+        JiraExtConfig.getGlobalConfig().setPattern("FOO-,BAR-");
         strategy = new MentionedInCommitStrategy();
     }
 

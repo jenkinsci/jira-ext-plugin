@@ -18,7 +18,6 @@
  **************************************************************************/
 package org.jenkinsci.plugins.jiraext.view;
 
-import org.jvnet.hudson.test.JenkinsRule;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -37,6 +36,7 @@ import org.jenkinsci.plugins.jiraext.JiraExtConfig;
 import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
 /**
@@ -44,12 +44,12 @@ import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
  */
 @WithJenkins
 public class SingleTicketStrategyTest {
-        private JenkinsRule jenkinsRule;
+    private JenkinsRule jenkinsRule;
 
-@BeforeEach
+    @BeforeEach
     public void setUp(JenkinsRule jenkinsRule) {
-                this.jenkinsRule = jenkinsRule;
-JiraExtConfig.getGlobalConfig().setPattern("FOO-,BAR-");
+        this.jenkinsRule = jenkinsRule;
+        JiraExtConfig.getGlobalConfig().setPattern("FOO-,BAR-");
     }
 
     @Test

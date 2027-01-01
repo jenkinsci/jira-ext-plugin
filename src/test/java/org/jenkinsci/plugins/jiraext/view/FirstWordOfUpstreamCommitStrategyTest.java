@@ -18,12 +18,12 @@
  **************************************************************************/
 package org.jenkinsci.plugins.jiraext.view;
 
-import java.util.Arrays;
-import org.jvnet.hudson.test.JenkinsRule;
 import hudson.model.FreeStyleProject;
+import java.util.Arrays;
 import org.jenkinsci.plugins.jiraext.JiraExtConfig;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
 /**
@@ -31,12 +31,12 @@ import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
  */
 @WithJenkins
 public class FirstWordOfUpstreamCommitStrategyTest {
-        private JenkinsRule jenkinsRule;
+    private JenkinsRule jenkinsRule;
 
-@BeforeEach
+    @BeforeEach
     public void setUp(JenkinsRule jenkinsRule) {
-                this.jenkinsRule = jenkinsRule;
-JiraExtConfig.getGlobalConfig().setPattern("FOO-,BAR-");
+        this.jenkinsRule = jenkinsRule;
+        JiraExtConfig.getGlobalConfig().setPattern("FOO-,BAR-");
     }
 
     @Test
