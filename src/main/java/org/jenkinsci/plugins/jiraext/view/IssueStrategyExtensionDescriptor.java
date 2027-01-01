@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -25,11 +25,8 @@ import jenkins.model.Jenkins;
 /**
  * @author dalvizu
  */
-public abstract class IssueStrategyExtensionDescriptor
-    extends Descriptor<IssueStrategyExtension>
-{
-    public static DescriptorExtensionList<IssueStrategyExtension,IssueStrategyExtensionDescriptor> all() {
+public abstract class IssueStrategyExtensionDescriptor extends Descriptor<IssueStrategyExtension> {
+    public static DescriptorExtensionList<IssueStrategyExtension, IssueStrategyExtensionDescriptor> all() {
         return Jenkins.get().getDescriptorList(IssueStrategyExtension.class);
     }
-
 }

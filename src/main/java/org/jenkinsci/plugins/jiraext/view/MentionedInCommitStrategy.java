@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -19,27 +19,17 @@
 package org.jenkinsci.plugins.jiraext.view;
 
 import hudson.Extension;
-
-import hudson.model.AbstractBuild;
-import hudson.model.BuildListener;
-
 import hudson.plugins.git.GitChangeSet;
 import hudson.scm.ChangeLogSet;
-
-import org.apache.commons.lang3.StringUtils;
-
-import org.jenkinsci.plugins.jiraext.JiraExtConfig;
-import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
-
-import org.kohsuke.stapler.DataBoundConstructor;
-
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
+import org.apache.commons.lang3.StringUtils;
+import org.jenkinsci.plugins.jiraext.JiraExtConfig;
+import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
+import org.kohsuke.stapler.DataBoundConstructor;
 
 /**
  * Find JiraCommits by looking for word in the build's changelog. Issues must match in the pattern defined in
@@ -52,9 +42,7 @@ import java.util.regex.Pattern;
  *
  * @author wiedsche
  */
-public class MentionedInCommitStrategy
-        extends AbstractParsingIssueStrategy
-{
+public class MentionedInCommitStrategy extends AbstractParsingIssueStrategy {
 
     private static final Logger _logger = Logger.getLogger(MentionedInCommitStrategy.class.getName());
 
@@ -62,23 +50,19 @@ public class MentionedInCommitStrategy
      * Creates a new {@link MentionedInCommitStrategy} object.
      */
     @DataBoundConstructor
-    public MentionedInCommitStrategy()
-    {
+    public MentionedInCommitStrategy() {
         super();
     }
 
     @Override
-    public boolean equals(Object obj)
-    {
+    public boolean equals(Object obj) {
         return (obj != null) && (obj instanceof MentionedInCommitStrategy);
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return MentionedInCommitStrategy.class.hashCode();
     }
-
 
     /**
      * Parse Jira ticket numbers, ie SSD-101, out of the given ChangeLogSet.Entry.
@@ -90,25 +74,20 @@ public class MentionedInCommitStrategy
      * @return
      */
     @Override
-    public List<JiraCommit> getJiraIssuesFromChangeSet(final ChangeLogSet.Entry change)
-    {
+    public List<JiraCommit> getJiraIssuesFromChangeSet(final ChangeLogSet.Entry change) {
         final List<JiraCommit> result = new ArrayList<>();
         final List<String> foundTickets = new ArrayList<>();
 
-        for (String validJiraPrefix : JiraExtConfig.getGlobalConfig().getJiraTickets())
-        {
+        for (String validJiraPrefix : JiraExtConfig.getGlobalConfig().getJiraTickets()) {
             String msg = change.getMsg();
-            if (change instanceof GitChangeSet)
-            {
-              msg = ((GitChangeSet) change).getComment();
+            if (change instanceof GitChangeSet) {
+                msg = ((GitChangeSet) change).getComment();
             }
 
-            while (StringUtils.isNotEmpty(msg))
-            {
+            while (StringUtils.isNotEmpty(msg)) {
                 final int foundPos = StringUtils.indexOf(msg, validJiraPrefix);
 
-                if (foundPos == -1)
-                {
+                if (foundPos == -1) {
                     break;
                 }
 
@@ -117,8 +96,7 @@ public class MentionedInCommitStrategy
                 final Pattern pattern = Pattern.compile(regex);
                 final Matcher matcher = pattern.matcher(firstOccurrence);
 
-                if (!matcher.find())
-                {
+                if (!matcher.find()) {
                     break;
                 }
                 /**
@@ -132,18 +110,15 @@ public class MentionedInCommitStrategy
                  * #probably# not break any existing code other than these isolated
                  * areas where the prefix is being searched.
                  */
-
                 final String ticketNumber = matcher.group();
 
-                if (StringUtils.isEmpty(ticketNumber))
-                {
+                if (StringUtils.isEmpty(ticketNumber)) {
                     break;
                 }
 
                 final String resultingTicket = validJiraPrefix + ticketNumber;
 
-                if (!foundTickets.contains(resultingTicket))
-                {
+                if (!foundTickets.contains(resultingTicket)) {
                     foundTickets.add(resultingTicket);
                     result.add(new JiraCommit(resultingTicket, change));
                 }
@@ -156,13 +131,10 @@ public class MentionedInCommitStrategy
     }
 
     @Extension
-    public static class DescriptorImpl
-            extends IssueStrategyExtensionDescriptor
-    {
+    public static class DescriptorImpl extends IssueStrategyExtensionDescriptor {
 
         @Override
-        public String getDisplayName()
-        {
+        public String getDisplayName() {
             return "Mentioned somewhere in commit message";
         }
     }

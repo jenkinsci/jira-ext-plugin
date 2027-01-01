@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -18,38 +18,27 @@
  **************************************************************************/
 package org.jenkinsci.plugins.jiraext;
 
-import hudson.util.Secret;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 import org.jvnet.hudson.test.JenkinsRule;
+import hudson.util.Secret;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * @author dalvizu
  */
-public class ConfigTest
-{
+@WithJenkins
+public class ConfigTest {
 
-    @Rule
-    public JenkinsRule jenkinsRule = new JenkinsRule();
+    @BeforeEach
+    public void setUp() throws Exception {}
 
-    @Before
-    public void setUp() throws Exception
-    {
-
-    }
-
-    @After
-    public void tearDown() throws Exception
-    {
-
-    }
+    @AfterEach
+    public void tearDown() throws Exception {}
 
     @Test
-    public void testSaveConfig()
-        throws Exception
-    {
+    public void testSaveConfig(JenkinsRule jenkinsRule) throws Exception {
         JiraExtConfig.PluginDescriptor before = JiraExtConfig.getGlobalConfig();
         before.setPattern("FOO-");
         before.setUsername("username");
@@ -59,5 +48,4 @@ public class ConfigTest
         JiraExtConfig.PluginDescriptor after = JiraExtConfig.getGlobalConfig();
         jenkinsRule.assertEqualBeans(before, after, "jiraBaseUrl,username,password,pattern,verboseLogging");
     }
-
 }

@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -19,10 +19,10 @@
 package org.jenkinsci.plugins.jiraext.dsl;
 
 import hudson.Extension;
+import javaposse.jobdsl.dsl.Context;
 import javaposse.jobdsl.dsl.helpers.publisher.PublisherContext;
 import javaposse.jobdsl.dsl.helpers.step.StepContext;
 import javaposse.jobdsl.plugin.ContextExtensionPoint;
-import javaposse.jobdsl.dsl.Context;
 import javaposse.jobdsl.plugin.DslExtensionMethod;
 import org.jenkinsci.plugins.jiraext.view.JiraExtBuildStep;
 import org.jenkinsci.plugins.jiraext.view.JiraExtPublisherStep;
@@ -30,11 +30,8 @@ import org.jenkinsci.plugins.jiraext.view.JiraExtPublisherStep;
 /**
  * @author dalvizu
  */
-@Extension(optional=true)
-public class ContextExtensionPointImpl
-    extends ContextExtensionPoint
-    implements Context
-{
+@Extension(optional = true)
+public class ContextExtensionPointImpl extends ContextExtensionPoint implements Context {
     @DslExtensionMethod(context = StepContext.class)
     public Object updateJiraExt(Runnable closure) {
         UpdateJiraExtContext context = new UpdateJiraExtContext();

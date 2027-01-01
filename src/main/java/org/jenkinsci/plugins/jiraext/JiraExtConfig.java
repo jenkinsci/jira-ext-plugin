@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -24,41 +24,33 @@ import hudson.model.Job;
 import hudson.model.JobProperty;
 import hudson.model.JobPropertyDescriptor;
 import hudson.util.Secret;
-import jenkins.model.Jenkins;
-import net.sf.json.JSONObject;
-import org.apache.commons.lang3.StringUtils;
-import org.kohsuke.stapler.StaplerRequest;
-
 import java.io.File;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import jenkins.model.Jenkins;
+import net.sf.json.JSONObject;
+import org.apache.commons.lang3.StringUtils;
+import org.kohsuke.stapler.StaplerRequest2;
 
 /**
  * Global config
  *
  * @author dalvizu
  */
-public class JiraExtConfig
-    extends JobProperty<Job<?,?>>
-{
+public class JiraExtConfig extends JobProperty<Job<?, ?>> {
     @Override
-    public PluginDescriptor getDescriptor()
-    {
+    public PluginDescriptor getDescriptor() {
         return JiraExtConfig.getGlobalConfig();
     }
 
-    public static PluginDescriptor getGlobalConfig()
-    {
-        return (PluginDescriptor)Jenkins.get().getDescriptor(JiraExtConfig.class);
+    public static PluginDescriptor getGlobalConfig() {
+        return (PluginDescriptor) Jenkins.get().getDescriptor(JiraExtConfig.class);
     }
 
     @Extension
-    public static final class PluginDescriptor
-        extends JobPropertyDescriptor
-        implements Serializable
-    {
+    public static final class PluginDescriptor extends JobPropertyDescriptor implements Serializable {
 
         private static final long serialVersionUID = -5366976470724428836L;
 
@@ -71,89 +63,72 @@ public class JiraExtConfig
         private boolean verboseLogging;
         private Integer timeout;
 
-        public PluginDescriptor()
-        {
+        public PluginDescriptor() {
             super();
             load();
         }
 
-        public Object readResolve()
-        {
-            if (timeout == null)
-            {
+        public Object readResolve() {
+            if (timeout == null) {
                 timeout = 10;
             }
             return this;
         }
 
         @Override
-        public String getDisplayName()
-        {
+        public String getDisplayName() {
             return "Jira-ext Config";
         }
 
-        public String getJiraBaseUrl()
-        {
+        public String getJiraBaseUrl() {
             return jiraBaseUrl;
         }
 
-        public void setJiraBaseUrl(String jiraBaseUrl)
-        {
+        public void setJiraBaseUrl(String jiraBaseUrl) {
             this.jiraBaseUrl = jiraBaseUrl;
         }
 
-        public String getUsername()
-        {
+        public String getUsername() {
             return username;
         }
 
-        public void setUsername(String username)
-        {
+        public void setUsername(String username) {
             this.username = username;
         }
 
-        public Secret getPassword()
-        {
+        public Secret getPassword() {
             return password;
         }
 
-        public void setPassword(Secret password)
-        {
+        public void setPassword(Secret password) {
             this.password = password;
         }
 
-        public String getPattern()
-        {
+        public String getPattern() {
             return pattern;
         }
 
-        public void setPattern(String pattern)
-        {
+        public void setPattern(String pattern) {
             this.pattern = pattern;
         }
 
-        public void setVerboseLogging(boolean verboseLogging)
-        {
+        public void setVerboseLogging(boolean verboseLogging) {
             this.verboseLogging = verboseLogging;
         }
 
-        public boolean getVerboseLogging()
-        {
+        public boolean getVerboseLogging() {
             return verboseLogging;
         }
 
-        public List<String> getJiraTickets()
-        {
-            if (StringUtils.isBlank(pattern))
-            {
+        public List<String> getJiraTickets() {
+            if (StringUtils.isBlank(pattern)) {
                 return new ArrayList<>();
             }
             return Arrays.asList(pattern.split(","));
         }
 
         @Override
-        public boolean configure(StaplerRequest req, JSONObject formData) throws FormException
-        {
+        public boolean configure(StaplerRequest2 req, JSONObject formData) throws FormException {
             setJiraBaseUrl(formData.getString("jiraBaseUrl"));
             setUsername(formData.getString("username"));
             setPassword(Secret.fromString(formData.getString("password")));
@@ -171,27 +146,24 @@ public class JiraExtConfig
          */
         @Override
         protected XmlFile getConfigFile() {
-            XmlFile xml = new XmlFile(new File(Jenkins.get().getRootDir(),"org.jenkinsci.plugins.jiraext.Config.xml"));
+            XmlFile xml = new XmlFile(new File(Jenkins.get().getRootDir(), "org.jenkinsci.plugins.jiraext.Config.xml"));
             xml.getXStream().alias("org.jenkinsci.plugins.jiraext.Config", JiraExtConfig.class);
             xml.getXStream().alias("org.jenkinsci.plugins.jiraext.Config$PluginDescriptor", PluginDescriptor.class);
             return xml;
         }
 
-        public void setTimeout(Integer timeoutInSeconds)
-        {
+        public void setTimeout(Integer timeoutInSeconds) {
             this.timeout = timeoutInSeconds;
         }
 
-        public Integer getTimeout()
-        {
+        public Integer getTimeout() {
             return timeout;
         }
 
-        public boolean isJiraConfigComplete()
-        {
-            return StringUtils.isNotEmpty(jiraBaseUrl) && StringUtils.isNotEmpty(username)
+        public boolean isJiraConfigComplete() {
+            return StringUtils.isNotEmpty(jiraBaseUrl)
+                    && StringUtils.isNotEmpty(username)
                     && StringUtils.isNotEmpty(Secret.toString(password));
         }
     }
-
 }

@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -21,13 +21,12 @@ package org.jenkinsci.plugins.jiraext.view;
 import hudson.Extension;
 import hudson.model.AbstractBuild;
 import hudson.model.BuildListener;
-import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
-import org.kohsuke.stapler.DataBoundConstructor;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
+import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
+import org.kohsuke.stapler.DataBoundConstructor;
 
 /**
  * Return a Single issue. Probably not particularly useful for anything outside
@@ -35,32 +34,24 @@ import java.util.logging.Logger;
  *
  * @author dalvizu
  */
-public class SingleTicketStrategy
-    extends IssueStrategyExtension
-{
+public class SingleTicketStrategy extends IssueStrategyExtension {
     private static final Logger _logger = Logger.getLogger(SingleTicketStrategy.class.getName());
 
     public String issueKey;
 
     @DataBoundConstructor
-    public SingleTicketStrategy(String issueKey)
-    {
+    public SingleTicketStrategy(String issueKey) {
         super();
         this.issueKey = issueKey;
     }
 
     @Override
-    public List<JiraCommit> getJiraCommits(AbstractBuild build,
-                                           BuildListener listener)
-    {
+    public List<JiraCommit> getJiraCommits(AbstractBuild build, BuildListener listener) {
         List<JiraCommit> jiraCommits = new ArrayList<>();
         String expandedIssueKey = issueKey;
-        try
-        {
+        try {
             expandedIssueKey = build.getEnvironment(listener).expand(issueKey);
-        }
-        catch (IOException|InterruptedException e)
-        {
+        } catch (IOException | InterruptedException e) {
             e.printStackTrace(listener.getLogger());
         }
         jiraCommits.add(new JiraCommit(expandedIssueKey, null));
@@ -68,32 +59,26 @@ public class SingleTicketStrategy
     }
 
     @Extension
-    public static class DescriptorImpl
-            extends IssueStrategyExtensionDescriptor
-    {
+    public static class DescriptorImpl extends IssueStrategyExtensionDescriptor {
 
         @Override
-        public String getDisplayName()
-        {
+        public String getDisplayName() {
             return "Manually specifying a single issue";
         }
     }
 
     @Override
-    public boolean equals(Object obj)
-    {
+    public boolean equals(Object obj) {
         return obj != null && obj instanceof SingleTicketStrategy;
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return SingleTicketStrategy.class.hashCode();
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return "SingleTicketStrategy[issueKey=" + issueKey + "]";
     }
 }

@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -19,6 +19,8 @@
 package org.jenkinsci.plugins.jiraext.dsl;
 
 import hudson.Extension;
+import java.util.ArrayList;
+import java.util.List;
 import javaposse.jobdsl.dsl.Context;
 import javaposse.jobdsl.plugin.ContextExtensionPoint;
 import org.jenkinsci.plugins.jiraext.view.AddComment;
@@ -29,17 +31,11 @@ import org.jenkinsci.plugins.jiraext.view.JiraOperationExtension;
 import org.jenkinsci.plugins.jiraext.view.Transition;
 import org.jenkinsci.plugins.jiraext.view.UpdateField;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * @author dalvizu
  */
-@Extension(optional=true)
-public class JiraOperationsContext
-    extends ContextExtensionPoint
-    implements Context
-{
+@Extension(optional = true)
+public class JiraOperationsContext extends ContextExtensionPoint implements Context {
     List<JiraOperationExtension> extensions = new ArrayList<>();
 
     public void addComment(String comment, boolean postCommentForEveryCommit) {
@@ -65,5 +61,4 @@ public class JiraOperationsContext
     public void addFixVersion(String fixVersion) {
         extensions.add(new AddFixVersion(fixVersion));
     }
-
 }

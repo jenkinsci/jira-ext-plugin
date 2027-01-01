@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -18,9 +18,9 @@
  **************************************************************************/
 package org.jenkinsci.plugins.jiraext.svc.impl;
 
-import org.jenkinsci.plugins.jiraext.svc.JiraClientFactory;
 import net.rcarz.jiraclient.BasicCredentials;
 import net.rcarz.jiraclient.JiraClient;
+import org.jenkinsci.plugins.jiraext.svc.JiraClientFactory;
 
 /**
  * Provide your own hard-coded credentials, overriding global config. Useful
@@ -28,13 +28,10 @@ import net.rcarz.jiraclient.JiraClient;
  *
  * @author dalvizu
  */
-public class HardCodedJiraClientFactoryImpl
-    implements JiraClientFactory
-{
+public class HardCodedJiraClientFactoryImpl implements JiraClientFactory {
 
     @Override
-    public JiraClient newJiraClient()
-    {
+    public JiraClient newJiraClient() {
         String username = "sampleUsername";
         String password = "password";
         String jiraUrl = "https://jira-staging.corp.example.com";
@@ -44,5 +41,4 @@ public class HardCodedJiraClientFactoryImpl
 
         return client;
     }
-
 }

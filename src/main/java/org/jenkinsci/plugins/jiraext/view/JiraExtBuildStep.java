@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -26,38 +26,33 @@ import hudson.model.*;
 import hudson.tasks.BuildStepDescriptor;
 import hudson.tasks.Builder;
 import hudson.util.DescribableList;
+import java.util.List;
 import jenkins.model.Jenkins;
 import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
 import org.kohsuke.stapler.DataBoundConstructor;
 
-import java.util.List;
-
 /**
  * @author dalvizu
  */
-public class JiraExtBuildStep
-    extends Builder
-{
+public class JiraExtBuildStep extends Builder {
 
     public IssueStrategyExtension issueStrategy;
 
     public DescribableList<JiraOperationExtension, JiraOperationExtensionDescriptor> extensions;
 
     @DataBoundConstructor
-    public JiraExtBuildStep(IssueStrategyExtension issueStrategy, List<JiraOperationExtension> extensions)
-    {
+    public JiraExtBuildStep(IssueStrategyExtension issueStrategy, List<JiraOperationExtension> extensions) {
         this.issueStrategy = issueStrategy;
         this.extensions = new DescribableList<>(Saveable.NOOP, Util.fixNull(extensions));
     }
 
     @Override
-    public boolean perform(final AbstractBuild build, final Launcher launcher, final BuildListener listener)
-    {
+    public boolean perform(final AbstractBuild build, final Launcher launcher, final BuildListener listener) {
         listener.getLogger().println("Updating JIRA tickets");
         List<JiraCommit> commits = issueStrategy.getJiraCommits(build, listener);
-        for (JiraOperationExtension extension : extensions)
-        {
-            listener.getLogger().println("Operation: " + extension.getDescriptor().getDisplayName());
+        for (JiraOperationExtension extension : extensions) {
+            listener.getLogger()
+                    .println("Operation: " + extension.getDescriptor().getDisplayName());
             extension.perform(commits, build, launcher, listener);
         }
         listener.getLogger().println("Finish updating JIRA tickets");
@@ -72,22 +67,19 @@ public class JiraExtBuildStep
     }
 
     @Extension
-    public static class DescriptorImpl
-        extends BuildStepDescriptor<Builder> {
+    public static class DescriptorImpl extends BuildStepDescriptor<Builder> {
 
         @Override
-        public String getDisplayName()
-        {
+        public String getDisplayName() {
             return "Update JIRA Issues (jira-ext-plugin)";
         }
 
-        public DescriptorExtensionList<IssueStrategyExtension, Descriptor<IssueStrategyExtension>> getIssueStrategies()
-        {
+        public DescriptorExtensionList<IssueStrategyExtension, Descriptor<IssueStrategyExtension>>
+                getIssueStrategies() {
             return Jenkins.get().getDescriptorList(IssueStrategyExtension.class);
         }
 
-        public List<JiraOperationExtensionDescriptor> getExtensionDescriptors()
-        {
+        public List<JiraOperationExtensionDescriptor> getExtensionDescriptors() {
             return JiraOperationExtensionDescriptor.all();
         }
 

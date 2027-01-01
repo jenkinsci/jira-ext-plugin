@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -22,91 +22,72 @@ import hudson.Extension;
 import hudson.Launcher;
 import hudson.model.AbstractBuild;
 import hudson.model.BuildListener;
-import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
-import org.jenkinsci.plugins.jiraext.svc.JiraClientSvc;
-import org.kohsuke.stapler.DataBoundConstructor;
-
 import java.util.List;
 import java.util.Objects;
+import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
+import org.kohsuke.stapler.DataBoundConstructor;
 
 /**
  * Transition a JIRA issue
  *
  * @author dalvizu
  */
-public class Transition
-    extends JiraOperationExtension
-{
+public class Transition extends JiraOperationExtension {
 
     public String transitionName;
 
     @DataBoundConstructor
-    public Transition(String transitionName)
-    {
+    public Transition(String transitionName) {
         this.transitionName = transitionName;
     }
 
     @Override
-    public void perform(List<JiraCommit> jiraCommitList,
-                        AbstractBuild build, Launcher launcher, BuildListener listener)
-    {
-        try
-        {
-            for (JiraCommit jiraCommit : JiraCommit.filterDuplicateIssues(jiraCommitList))
-            {
+    public void perform(
+            List<JiraCommit> jiraCommitList, AbstractBuild build, Launcher launcher, BuildListener listener) {
+        try {
+            for (JiraCommit jiraCommit : JiraCommit.filterDuplicateIssues(jiraCommitList)) {
                 listener.getLogger().println("Transition a ticket: " + jiraCommit.getJiraTicket());
                 listener.getLogger().println("transitionName: " + transitionName);
-                try
-                {
+                try {
                     getJiraClientSvc().changeWorkflowOfTicket(jiraCommit.getJiraTicket(), transitionName);
-                }
-                catch (Throwable t)
-                {
+                } catch (Throwable t) {
                     listener.getLogger().println("ERROR Updating JIRA, continuing");
                     t.printStackTrace(listener.getLogger());
                 }
             }
-        }
-        catch (Throwable t)
-        {
+        } catch (Throwable t) {
             listener.getLogger().println("ERROR Updating JIRA");
             t.printStackTrace(listener.getLogger());
         }
     }
 
     @Override
-    public boolean equals(Object obj)
-    {
-        if (this == obj)
-        {
+    public boolean equals(Object obj) {
+        if (this == obj) {
             return true;
         }
-        if (obj == null || getClass() != obj.getClass())
-        {
+        if (obj == null || getClass() != obj.getClass()) {
             return false;
         }
-        Transition other = (Transition)obj;
+        Transition other = (Transition) obj;
         return Objects.equals(transitionName, other.transitionName);
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(transitionName);
     }
 
     @Override
-    public String toString()
-    {
-        return "Transition[transitionName=" + transitionName +"]";
+    public String toString() {
+        return "Transition[transitionName=" + transitionName + "]";
     }
+
     @Extension
-    public static class DescriptorImpl
-        extends JiraOperationExtensionDescriptor {
+    public static class DescriptorImpl extends JiraOperationExtensionDescriptor {
 
         @Override
-        public String getDisplayName()
-        {
+        public String getDisplayName() {
             return "Transition tickets";
         }
     }

@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -31,13 +31,10 @@ import org.jenkinsci.plugins.jiraext.svc.JiraClientFactory;
  *
  * @author dalvizu
  */
-public class JiraClientFactoryImpl
-    implements JiraClientFactory
-{
+public class JiraClientFactoryImpl implements JiraClientFactory {
 
     @Override
-    public JiraClient newJiraClient()
-    {
+    public JiraClient newJiraClient() {
         JiraExtConfig.PluginDescriptor config = JiraExtConfig.getGlobalConfig();
         String jiraUrl = config.getJiraBaseUrl();
         String username = config.getUsername();
@@ -45,11 +42,11 @@ public class JiraClientFactoryImpl
 
         BasicCredentials creds = new BasicCredentials(username, password);
         JiraClient client = new JiraClient(jiraUrl, creds);
-        DefaultHttpClient httpClient = (DefaultHttpClient)client.getRestClient().getHttpClient();
+        DefaultHttpClient httpClient =
+                (DefaultHttpClient) client.getRestClient().getHttpClient();
         int timeoutInSeconds = config.getTimeout();
         HttpConnectionParams.setConnectionTimeout(httpClient.getParams(), timeoutInSeconds * 1000);
         HttpConnectionParams.setSoTimeout(httpClient.getParams(), timeoutInSeconds * 1000);
         return client;
     }
-
 }
