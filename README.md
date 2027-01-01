@@ -9,8 +9,6 @@
     <img width="400" src="https://www.jenkins.io/images/jenkins-logo-title-dark.svg" alt="Jenkins logo">
 </a>
 
-- [Plugin page](https://plugins.jenkins.io/jira-ext/)
-- [Issue Tracking][issues]
 
 ## Table of Contents
 
@@ -28,6 +26,12 @@
 ## Overview
 
 A plugin for Jenkins CI to update JIRA tickets in an extensible way: both what to update and how to update are exposed as `ExtensionPoint`s.
+
+
+- [Plugin page](https://plugins.jenkins.io/jira-ext/)
+- [Issue Tracking][issues]
+
+
 
 ## Features
 
