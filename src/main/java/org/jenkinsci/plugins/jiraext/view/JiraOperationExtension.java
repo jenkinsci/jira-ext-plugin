@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -23,42 +23,36 @@ import hudson.model.AbstractBuild;
 import hudson.model.AbstractDescribableImpl;
 import hudson.model.BuildListener;
 import hudson.model.Descriptor;
+import java.util.List;
 import org.jenkinsci.plugins.jiraext.GuiceSingleton;
 import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
 import org.jenkinsci.plugins.jiraext.svc.JiraClientSvc;
-
-import java.util.List;
 
 /**
  * Extension point to add a JiraOperation
  *
  * @author dalvizu
  */
-public abstract class JiraOperationExtension
-    extends AbstractDescribableImpl<JiraOperationExtension>
-{
+public abstract class JiraOperationExtension extends AbstractDescribableImpl<JiraOperationExtension> {
 
     @Override
-    public Descriptor<JiraOperationExtension> getDescriptor()
-    {
+    public Descriptor<JiraOperationExtension> getDescriptor() {
         return super.getDescriptor();
     }
 
     private transient JiraClientSvc jiraClientSvc;
 
-    public synchronized final void setJiraClientSvc(JiraClientSvc jiraClientSvc)
-    {
+    public final synchronized void setJiraClientSvc(JiraClientSvc jiraClientSvc) {
         this.jiraClientSvc = jiraClientSvc;
     }
 
-    public synchronized final JiraClientSvc getJiraClientSvc()
-    {
-        if (jiraClientSvc == null)
-        {
+    public final synchronized JiraClientSvc getJiraClientSvc() {
+        if (jiraClientSvc == null) {
             jiraClientSvc = new GuiceSingleton().getInjector().getInstance(JiraClientSvc.class);
         }
         return jiraClientSvc;
     }
 
-    public abstract void perform(List<JiraCommit> commits, AbstractBuild build, Launcher launcher, BuildListener listener);
+    public abstract void perform(
+            List<JiraCommit> commits, AbstractBuild build, Launcher launcher, BuildListener listener);
 }

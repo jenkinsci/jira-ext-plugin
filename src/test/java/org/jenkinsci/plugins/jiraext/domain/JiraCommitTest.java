@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -18,30 +18,26 @@
  **************************************************************************/
 package org.jenkinsci.plugins.jiraext.domain;
 
-import org.jenkinsci.plugins.jiraext.MockChangeLogUtil;
-import org.junit.Test;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Arrays;
 import java.util.List;
-
-import static org.junit.Assert.*;
+import org.jenkinsci.plugins.jiraext.MockChangeLogUtil;
+import org.junit.jupiter.api.Test;
 
 /**
  * @author dalvizu
  */
-public class JiraCommitTest
-{
+public class JiraCommitTest {
     @Test
-    public void testNullFilter()
-    {
+    public void testNullFilter() {
         List<JiraCommit> commits = JiraCommit.filterDuplicateIssues(null);
         assertNotNull(commits);
         assertEquals(0, commits.size());
     }
 
     @Test
-    public void testFilter()
-    {
+    public void testFilter() {
         JiraCommit firstCommit = new JiraCommit("FOO-1");
         JiraCommit secondCommit = new JiraCommit("FOO-1");
         List<JiraCommit> commits = JiraCommit.filterDuplicateIssues(Arrays.asList(firstCommit, secondCommit));
@@ -50,8 +46,7 @@ public class JiraCommitTest
     }
 
     @Test
-    public void testEquals()
-    {
+    public void testEquals() {
         JiraCommit commit = new JiraCommit("FOO-1");
         assertFalse(commit.equals(null));
         assertTrue(commit.equals(commit));
@@ -59,8 +54,7 @@ public class JiraCommitTest
 
         JiraCommit commitWithChangeLog = new JiraCommit("FOO-1", MockChangeLogUtil.mockChangeLogSetEntry("FOO-1"));
         assertTrue(commitWithChangeLog.equals(commitWithChangeLog));
-        assertFalse(commitWithChangeLog
-                .equals(new JiraCommit("FOO-1", MockChangeLogUtil.mockChangeLogSetEntry("Something else"))));
+        assertFalse(commitWithChangeLog.equals(
+                new JiraCommit("FOO-1", MockChangeLogUtil.mockChangeLogSetEntry("Something else"))));
     }
-
 }

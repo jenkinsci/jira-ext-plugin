@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -18,7 +18,6 @@
  **************************************************************************/
 package org.jenkinsci.plugins.jiraext.dsl;
 
-import groovy.lang.Closure;
 import hudson.Extension;
 import javaposse.jobdsl.dsl.Context;
 import javaposse.jobdsl.plugin.ContextExtensionPoint;
@@ -31,32 +30,23 @@ import org.jenkinsci.plugins.jiraext.view.SingleTicketStrategy;
 /**
  * @author dalvizu
  */
-@Extension(optional=true)
-public class IssueStrategyContext
-        extends ContextExtensionPoint
-        implements Context
-{
+@Extension(optional = true)
+public class IssueStrategyContext extends ContextExtensionPoint implements Context {
     IssueStrategyExtension issueStrategy;
 
-    Closure withXmlClosure;
-
-    public void singleIssue(String issueKey)
-    {
+    public void singleIssue(String issueKey) {
         issueStrategy = new SingleTicketStrategy(issueKey);
     }
 
-    public void firstWordOfCommit()
-    {
+    public void firstWordOfCommit() {
         issueStrategy = new FirstWordOfCommitStrategy();
     }
 
-    public void firstWordOfUpstreamCommit()
-    {
+    public void firstWordOfUpstreamCommit() {
         issueStrategy = new FirstWordOfUpstreamCommitStrategy();
     }
 
-    public void mentionedInCommit()
-    {
+    public void mentionedInCommit() {
         issueStrategy = new MentionedInCommitStrategy();
     }
 
@@ -65,8 +55,4 @@ public class IssueStrategyContext
      *
      * @see <a href="https://github.com/jenkinsci/job-dsl-plugin/wiki/The-Configure-Block">The Configure Block</a>
      */
-    void configure(Closure withXmlClosure) {
-        this.withXmlClosure = withXmlClosure;
-    }
-
 }

@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -18,27 +18,23 @@
  **************************************************************************/
 package org.jenkinsci.plugins.jiraext;
 
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import hudson.model.User;
 import hudson.plugins.git.GitChangeSet;
 import hudson.scm.ChangeLogSet;
-
 import java.util.ArrayList;
 import java.util.List;
-
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * @author dalvizu
  */
-public class MockChangeLogUtil
-{
+public class MockChangeLogUtil {
 
-    public static ChangeLogSet mockChangeLogSet(String ... ticketMessages)
-    {
+    public static ChangeLogSet mockChangeLogSet(String... ticketMessages) {
         List<MockChangeLog> mockChangeLogs = new ArrayList<>();
-        for (String ticketMessage : ticketMessages)
-        {
+        for (String ticketMessage : ticketMessages) {
             mockChangeLogs.add(new MockChangeLog(ticketMessage, "dalvizu"));
         }
         return mockChangeLogSet(mockChangeLogs.toArray(new MockChangeLog[mockChangeLogs.size()]));
@@ -52,8 +48,7 @@ public class MockChangeLogUtil
      * @param ticketComment
      * @return
      */
-    public static ChangeLogSet.Entry mockGitCommit(String ticketMessage, String ticketComment)
-    {
+    public static ChangeLogSet.Entry mockGitCommit(String ticketMessage, String ticketComment) {
         GitChangeSet gitChangeSet = mock(GitChangeSet.class);
         when(gitChangeSet.getMsg()).thenReturn(ticketMessage);
         when(gitChangeSet.getComment()).thenReturn(ticketComment);
@@ -64,13 +59,11 @@ public class MockChangeLogUtil
         return gitChangeSet;
     }
 
-    public static ChangeLogSet.Entry mockChangeLogSetEntry(String ticketMessage)
-    {
+    public static ChangeLogSet.Entry mockChangeLogSetEntry(String ticketMessage) {
         return mockChangeLogSetEntry(new MockChangeLog(ticketMessage, "dalvizu"));
     }
 
-    public static ChangeLogSet.Entry mockChangeLogSetEntry(MockChangeLog mockChangeLog)
-    {
+    public static ChangeLogSet.Entry mockChangeLogSetEntry(MockChangeLog mockChangeLog) {
         ChangeLogSet.Entry mockChange = mock(ChangeLogSet.Entry.class);
         mock(ChangeLogSet.Entry.class);
         when(mockChange.getMsg()).thenReturn(mockChangeLog.commitMessage);
@@ -82,11 +75,9 @@ public class MockChangeLogUtil
         return mockChange;
     }
 
-    public static ChangeLogSet mockChangeLogSet(MockChangeLog ... mockChangeLogs)
-    {
+    public static ChangeLogSet mockChangeLogSet(MockChangeLog... mockChangeLogs) {
         List<ChangeLogSet.Entry> entries = new ArrayList<>();
-        for (MockChangeLog mockChangeLog : mockChangeLogs)
-        {
+        for (MockChangeLog mockChangeLog : mockChangeLogs) {
             ChangeLogSet.Entry mockChange = mockChangeLogSetEntry(mockChangeLog);
             entries.add(mockChange);
         }
@@ -95,13 +86,11 @@ public class MockChangeLogUtil
         return mockChangeLogSet;
     }
 
-    public static class MockChangeLog
-    {
+    public static class MockChangeLog {
         String commitMessage;
         String author;
 
-        public MockChangeLog(String commitMessage, String author)
-        {
+        public MockChangeLog(String commitMessage, String author) {
             this.commitMessage = commitMessage;
             this.author = author;
         }

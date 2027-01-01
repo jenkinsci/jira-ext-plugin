@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -23,28 +23,28 @@ import hudson.Launcher;
 import hudson.model.AbstractBuild;
 import hudson.model.BuildListener;
 import hudson.util.FormValidation;
-import org.jenkinsci.plugins.jiraext.JiraExtConfig;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import jenkins.model.Jenkins;
 import org.jenkinsci.plugins.jiraext.GuiceSingleton;
+import org.jenkinsci.plugins.jiraext.JiraExtConfig;
 import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
 import org.jenkinsci.plugins.jiraext.svc.JiraClientSvc;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.ForwardToView;
 import org.kohsuke.stapler.HttpResponse;
 import org.kohsuke.stapler.QueryParameter;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import org.kohsuke.stapler.interceptor.RequirePOST;
 
 /**
  * Update a Field on an Issue
  *
  * @author dalvizu
  */
-public class UpdateField
-    extends JiraOperationExtension
-{
+public class UpdateField extends JiraOperationExtension {
     public String fieldName;
 
     public String fieldValue;
@@ -52,24 +52,18 @@ public class UpdateField
     private static final Logger logger = Logger.getLogger(UpdateField.class.getSimpleName());
 
     @DataBoundConstructor
-    public UpdateField(String fieldName, String fieldValue)
-    {
+    public UpdateField(String fieldName, String fieldValue) {
         this.fieldName = fieldName;
         this.fieldValue = fieldValue;
     }
 
     @Override
-    public void perform(List<JiraCommit> commits, AbstractBuild build, Launcher launcher, BuildListener listener)
-    {
-        for (JiraCommit commit : JiraCommit.filterDuplicateIssues(commits))
-        {
-            try
-            {
+    public void perform(List<JiraCommit> commits, AbstractBuild build, Launcher launcher, BuildListener listener) {
+        for (JiraCommit commit : JiraCommit.filterDuplicateIssues(commits)) {
+            try {
                 String expandedValue = build.getEnvironment(listener).expand(fieldValue);
                 getJiraClientSvc().updateStringField(commit.getJiraTicket(), fieldName, expandedValue);
-            }
-            catch (Throwable t)
-            {
+            } catch (Throwable t) {
                 listener.getLogger().println("Error updating ticket, continuing");
                 t.printStackTrace(listener.getLogger());
             }
@@ -77,80 +71,63 @@ public class UpdateField
     }
 
     @Override
-    public boolean equals(Object obj)
-    {
-        if (this == obj)
-        {
+    public boolean equals(Object obj) {
+        if (this == obj) {
             return true;
         }
-        if (obj == null || getClass() != obj.getClass())
-        {
+        if (obj == null || getClass() != obj.getClass()) {
             return false;
         }
-        UpdateField other = (UpdateField)obj;
-        return Objects.equals(fieldValue, other.fieldValue)
-                && Objects.equals(fieldName, other.fieldName);
+        UpdateField other = (UpdateField) obj;
+        return Objects.equals(fieldValue, other.fieldValue) && Objects.equals(fieldName, other.fieldName);
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return Objects.hash(fieldValue, fieldName);
     }
 
     @Override
-    public String toString()
-    {
-        return "UpdateField[fieldName=" + fieldName +
-                ",fieldValue=" + fieldValue + "]";
+    public String toString() {
+        return "UpdateField[fieldName=" + fieldName + ",fieldValue=" + fieldValue + "]";
     }
 
     @Extension
-    public static class DescriptorImpl
-        extends JiraOperationExtensionDescriptor
-    {
+    public static class DescriptorImpl extends JiraOperationExtensionDescriptor {
 
         private transient JiraClientSvc jiraClientSvc;
 
-        public synchronized final void setJiraClientSvc(JiraClientSvc jiraClientSvc)
-        {
+        public final synchronized void setJiraClientSvc(JiraClientSvc jiraClientSvc) {
             this.jiraClientSvc = jiraClientSvc;
         }
 
-        public synchronized final JiraClientSvc getJiraClientSvc()
-        {
-            if (jiraClientSvc == null)
-            {
+        public final synchronized JiraClientSvc getJiraClientSvc() {
+            if (jiraClientSvc == null) {
                 jiraClientSvc = new GuiceSingleton().getInjector().getInstance(JiraClientSvc.class);
             }
             return jiraClientSvc;
         }
 
-        public HttpResponse doQueryJiraFields(@QueryParameter String issueKey)
-        {
-            try
-            {
-                if (!JiraExtConfig.getGlobalConfig().isJiraConfigComplete())
-                {
+        @RequirePOST
+        public HttpResponse doQueryJiraFields(@QueryParameter String issueKey) {
+            Jenkins.get().checkPermission(Jenkins.ADMINISTER);
+            try {
+                if (!JiraExtConfig.getGlobalConfig().isJiraConfigComplete()) {
                     return FormValidation.error("JIRA settings are not set in global config");
                 }
                 final Map<String, String> jiraFields = getJiraClientSvc().getJiraFields(issueKey);
                 return new ForwardToView(this, "/org/jenkinsci/plugins/jiraext/view/UpdateField/jiraFields.jelly")
                         .with("jiraFieldMap", jiraFields);
-            }
-            catch (Throwable t)
-            {
-                String message =  "Error finding FieldIds for issueKey: " + issueKey;
+            } catch (Throwable t) {
+                String message = "Error finding FieldIds for issueKey: " + issueKey;
                 logger.log(Level.WARNING, message, t);
                 return FormValidation.error(t, message);
             }
         }
 
         @Override
-        public String getDisplayName()
-        {
+        public String getDisplayName() {
             return "Update a Field";
         }
     }
-
 }

@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -18,10 +18,9 @@
  **************************************************************************/
 package org.jenkinsci.plugins.jiraext.svc;
 
+import java.util.Map;
 import net.rcarz.jiraclient.JiraClient;
 import net.rcarz.jiraclient.JiraException;
-
-import java.util.Map;
 
 /**
  * Service to perform JIRA operations. Also able to get a JiraClient directly to do custom operations in
@@ -29,8 +28,7 @@ import java.util.Map;
  *
  * @author dalvizu
  */
-public interface JiraClientSvc
-{
+public interface JiraClientSvc {
 
     /**
      * Create a new JiraClient from config, if you want to do some really custom JIRA operations
@@ -81,8 +79,7 @@ public interface JiraClientSvc
      * @param values
      * @throws JiraException
      */
-    void updateMultiSelectField(String jiraIssueKey, String jiraFieldName, String... values)
-            throws JiraException;
+    void updateMultiSelectField(String jiraIssueKey, String jiraFieldName, String... values) throws JiraException;
 
     /**
      * Adds a label to a ticket's field of the label type.
@@ -101,8 +98,7 @@ public interface JiraClientSvc
      * @param newFixVersion
      * @throws JiraException if the fix version or issue does not exist, or if there was a problem getting the issue
      */
-    void addFixVersion(String jiraIssueKey, String newFixVersion)
-            throws JiraException;
+    void addFixVersion(String jiraIssueKey, String newFixVersion) throws JiraException;
 
     /**
      * Get a map of fieldIds to fieldName for the given issue key
@@ -113,5 +109,4 @@ public interface JiraClientSvc
     Map<String, String> getJiraFields(String issueKey) throws JiraException;
 
     Object getFieldValue(String jiraTicket, String jiraFieldId) throws JiraException;
-
 }

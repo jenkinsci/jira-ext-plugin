@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -32,19 +32,15 @@ import org.jenkinsci.plugins.jiraext.svc.impl.JiraClientSvcImpl;
  * @author dalvizu
  */
 @Extension
-public class PluginGuiceModule
-        extends AbstractModule
-{
+public class PluginGuiceModule extends AbstractModule {
     private boolean devMode = false;
 
-    protected void configure()
-    {
-        if (devMode)
-        {
-            bind(JiraClientFactory.class).to(HardCodedJiraClientFactoryImpl.class).in(Singleton.class);
-        }
-        else
-        {
+    protected void configure() {
+        if (devMode) {
+            bind(JiraClientFactory.class)
+                    .to(HardCodedJiraClientFactoryImpl.class)
+                    .in(Singleton.class);
+        } else {
             bind(JiraClientFactory.class).to(JiraClientFactoryImpl.class).in(Singleton.class);
         }
         bind(JiraClientSvc.class).to(JiraClientSvcImpl.class).in(Singleton.class);

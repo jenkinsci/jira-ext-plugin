@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -21,12 +21,11 @@ package org.jenkinsci.plugins.jiraext.view;
 import hudson.model.AbstractBuild;
 import hudson.model.BuildListener;
 import hudson.scm.ChangeLogSet;
-import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
 
 /**
  * An IssueStrategyExtension which assumes you want to return a list of jira commits by
@@ -34,47 +33,34 @@ import java.util.logging.Logger;
  *
  * @author dalvizu
  */
-public abstract class AbstractParsingIssueStrategy
-    extends IssueStrategyExtension
-{
+public abstract class AbstractParsingIssueStrategy extends IssueStrategyExtension {
     private static final Logger _logger = Logger.getLogger(FirstWordOfCommitStrategy.class.getName());
 
     @Override
-    public final List<JiraCommit> getJiraCommits(AbstractBuild build,
-                                           BuildListener listener)
-    {
+    public final List<JiraCommit> getJiraCommits(AbstractBuild build, BuildListener listener) {
         List<JiraCommit> result = new ArrayList<>();
 
-        try
-        {
+        try {
             _logger.log(Level.FINE, "iterateTicketsAndApply");
             ChangeLogSet changeSets = build.getChangeSet();
             listener.getLogger().println("ChangeLogSet class: " + changeSets.getClass());
 
-            for (Object entry : changeSets)
-            {
-                try
-                {
+            for (Object entry : changeSets) {
+                try {
                     ChangeLogSet.Entry change = (ChangeLogSet.Entry) entry;
                     _logger.log(Level.FINE, "Found commit: " + (change == null ? "null" : change.getCommitId()));
                     List<JiraCommit> changes = getJiraIssuesFromChangeSet(change);
-                    if (changes != null)
-                    {
+                    if (changes != null) {
                         result.addAll(changes);
-                    }
-                    else
-                    {
+                    } else {
                         listener.getLogger().println("Unable to find a JIRA ticket in the message: " + change.getMsg());
                     }
-                }
-                catch (Exception e)
-                {
+                } catch (Exception e) {
                     listener.getLogger().println("ERROR Updating jira notifications");
                     e.printStackTrace(listener.getLogger());
                 }
             }
-        } catch (Exception e)
-        {
+        } catch (Exception e) {
             listener.getLogger().println("ERROR Updating jira notifications");
             e.printStackTrace(listener.getLogger());
         }
@@ -88,5 +74,4 @@ public abstract class AbstractParsingIssueStrategy
      * @return
      */
     protected abstract List<JiraCommit> getJiraIssuesFromChangeSet(ChangeLogSet.Entry change);
-
 }

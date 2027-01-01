@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -18,61 +18,53 @@
  **************************************************************************/
 package org.jenkinsci.plugins.jiraext.view;
 
+import static org.mockito.Mockito.*;
+
 import hudson.EnvVars;
 import hudson.Launcher;
 import hudson.model.AbstractBuild;
 import hudson.model.FreeStyleProject;
 import hudson.model.StreamBuildListener;
 import hudson.model.TaskListener;
-import org.jenkinsci.plugins.jiraext.MockChangeLogUtil;
-import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
-import org.jenkinsci.plugins.jiraext.svc.JiraClientSvc;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.jvnet.hudson.test.JenkinsRule;
-
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
-import static org.mockito.Mockito.*;
+import org.jenkinsci.plugins.jiraext.MockChangeLogUtil;
+import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
+import org.jenkinsci.plugins.jiraext.svc.JiraClientSvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.jvnet.hudson.test.JenkinsRule;
+import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
 /**
  * @author dalvizu
  */
-public class AddLabelTest
-{
-    @Rule
-    public JenkinsRule jenkinsRule = new JenkinsRule();
-
+@WithJenkins
+public class AddLabelTest {
     public JiraClientSvc jiraClientSvc;
 
-    @Before
-    public void setup()
-    {
+    @BeforeEach
+    public void setup() {
         jiraClientSvc = mock(JiraClientSvc.class);
     }
 
     @Test
-    public void testSaveConfig()
-            throws Exception
-    {
+    public void testSaveConfig(JenkinsRule jenkinsRule) throws Exception {
         FreeStyleProject project = jenkinsRule.createFreeStyleProject();
         AddLabel addLabel = new AddLabel("Test_Label");
-        JiraExtBuildStep builder = new JiraExtBuildStep(new SingleTicketStrategy("JENKINS-101"),
-                Arrays.asList((JiraOperationExtension) addLabel));
+        JiraExtBuildStep builder = new JiraExtBuildStep(
+                new SingleTicketStrategy("JENKINS-101"), Arrays.asList((JiraOperationExtension) addLabel));
         project.getBuildersList().add(builder);
-        jenkinsRule.submit(jenkinsRule.createWebClient().getPage(project, "configure").getFormByName("config"));
+        jenkinsRule.submit(
+                jenkinsRule.createWebClient().getPage(project, "configure").getFormByName("config"));
         JiraExtBuildStep after = project.getBuildersList().get(JiraExtBuildStep.class);
         jenkinsRule.assertEqualBeans(builder, after, "extensions");
     }
 
     @Test
-    public void testAddLabel()
-            throws Exception
-    {
+    public void testAddLabel() throws Exception {
         AddLabel addLabel = new AddLabel("Test Label");
         addLabel.setJiraClientSvc(jiraClientSvc);
 
@@ -82,14 +74,16 @@ public class AddLabelTest
         jiraCommits.add(new JiraCommit("SSD-101", MockChangeLogUtil.mockChangeLogSetEntry("Test Comment")));
         jiraCommits.add(new JiraCommit("SSD-101", MockChangeLogUtil.mockChangeLogSetEntry("Test Comment")));
 
-        addLabel.perform(jiraCommits, mockBuild, mock(Launcher.class), new StreamBuildListener(System.out, Charset.defaultCharset()));
+        addLabel.perform(
+                jiraCommits,
+                mockBuild,
+                mock(Launcher.class),
+                new StreamBuildListener(System.out, Charset.defaultCharset()));
         verify(jiraClientSvc, times(1)).addLabelToTicket(eq("SSD-101"), eq("Test Label"));
     }
 
     @Test
-    public void testExpandValues()
-            throws Exception
-    {
+    public void testExpandValues() throws Exception {
         AddLabel addLabel = new AddLabel("Test Label $FOO");
         addLabel.setJiraClientSvc(jiraClientSvc);
 
@@ -100,7 +94,11 @@ public class AddLabelTest
         List<JiraCommit> jiraCommits = new ArrayList<>();
         jiraCommits.add(new JiraCommit("SSD-101", MockChangeLogUtil.mockChangeLogSetEntry("Test Comment")));
 
-        addLabel.perform(jiraCommits, mockBuild, mock(Launcher.class), new StreamBuildListener(System.out, Charset.defaultCharset()));
+        addLabel.perform(
+                jiraCommits,
+                mockBuild,
+                mock(Launcher.class),
+                new StreamBuildListener(System.out, Charset.defaultCharset()));
         verify(jiraClientSvc, times(1)).addLabelToTicket(eq("SSD-101"), eq("Test Label BAR"));
     }
 
@@ -108,9 +106,7 @@ public class AddLabelTest
      * An exception adding the first label add should not disrupt the next label
      */
     @Test
-    public void testResiliency()
-        throws Exception
-    {
+    public void testResiliency() throws Exception {
         AddLabel addLabel = new AddLabel("Test Label");
         addLabel.setJiraClientSvc(jiraClientSvc);
 
@@ -119,10 +115,13 @@ public class AddLabelTest
         List<JiraCommit> jiraCommits = new ArrayList<>();
         jiraCommits.add(new JiraCommit("SSD-101", MockChangeLogUtil.mockChangeLogSetEntry("Test Comment")));
         jiraCommits.add(new JiraCommit("SSD-102", MockChangeLogUtil.mockChangeLogSetEntry("Test Comment")));
-        doThrow(new RuntimeException("Issue is invalid"))
-                .when(jiraClientSvc).addLabelToTicket("SSD-101", "Test Label");
+        doThrow(new RuntimeException("Issue is invalid")).when(jiraClientSvc).addLabelToTicket("SSD-101", "Test Label");
         doNothing().when(jiraClientSvc).addLabelToTicket("SSD-102", "Test Label");
-        addLabel.perform(jiraCommits, mockBuild, mock(Launcher.class), new StreamBuildListener(System.out, Charset.defaultCharset()));
+        addLabel.perform(
+                jiraCommits,
+                mockBuild,
+                mock(Launcher.class),
+                new StreamBuildListener(System.out, Charset.defaultCharset()));
         verify(jiraClientSvc, times(1)).addLabelToTicket(eq("SSD-101"), eq("Test Label"));
         verify(jiraClientSvc, times(1)).addLabelToTicket(eq("SSD-102"), eq("Test Label"));
     }

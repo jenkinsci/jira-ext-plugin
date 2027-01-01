@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -21,11 +21,10 @@ package org.jenkinsci.plugins.jiraext.view;
 import hudson.Extension;
 import hudson.model.AbstractBuild;
 import hudson.model.BuildListener;
+import java.util.List;
 import org.jenkinsci.plugins.jiraext.UpstreamBuildUtil;
 import org.jenkinsci.plugins.jiraext.domain.JiraCommit;
 import org.kohsuke.stapler.DataBoundConstructor;
-
-import java.util.List;
 
 /**
  * Find JiraCommits by looking for the first word in the build's upstream
@@ -38,44 +37,34 @@ import java.util.List;
  *
  * @author dalvizu
  */
-public class FirstWordOfUpstreamCommitStrategy
-    extends IssueStrategyExtension
-{
+public class FirstWordOfUpstreamCommitStrategy extends IssueStrategyExtension {
 
     @DataBoundConstructor
-    public FirstWordOfUpstreamCommitStrategy()
-    {
+    public FirstWordOfUpstreamCommitStrategy() {
         super();
     }
 
     @Override
-    public List<JiraCommit> getJiraCommits(AbstractBuild build, BuildListener buildListener)
-    {
-        return new FirstWordOfCommitStrategy().getJiraCommits(UpstreamBuildUtil.getUpstreamBuild(build),
-                buildListener);
+    public List<JiraCommit> getJiraCommits(AbstractBuild build, BuildListener buildListener) {
+        return new FirstWordOfCommitStrategy().getJiraCommits(UpstreamBuildUtil.getUpstreamBuild(build), buildListener);
     }
 
     @Extension
-    public static class DescriptorImpl
-            extends IssueStrategyExtensionDescriptor
-    {
+    public static class DescriptorImpl extends IssueStrategyExtensionDescriptor {
 
         @Override
-        public String getDisplayName()
-        {
+        public String getDisplayName() {
             return "First word upstream commit";
         }
     }
 
     @Override
-    public boolean equals(Object obj)
-    {
+    public boolean equals(Object obj) {
         return obj != null && obj instanceof FirstWordOfUpstreamCommitStrategy;
     }
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         return FirstWordOfUpstreamCommitStrategy.class.hashCode();
     }
 }

@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -19,41 +19,38 @@
 package org.jenkinsci.plugins.jiraext.view;
 
 import hudson.model.FreeStyleProject;
-import org.jenkinsci.plugins.jiraext.JiraExtConfig;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.jvnet.hudson.test.JenkinsRule;
-
 import java.util.Arrays;
+import org.jenkinsci.plugins.jiraext.JiraExtConfig;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.jvnet.hudson.test.JenkinsRule;
+import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
 
 /**
  * @author dalvizu
  */
-public class FirstWordOfUpstreamCommitStrategyTest
-{
-    @Rule
-    public JenkinsRule jenkinsRule = new JenkinsRule();
+@WithJenkins
+public class FirstWordOfUpstreamCommitStrategyTest {
+    private JenkinsRule jenkinsRule;
 
-    @Before
-    public void setUp()
-    {
+    @BeforeEach
+    public void setUp(JenkinsRule jenkinsRule) {
+        this.jenkinsRule = jenkinsRule;
         JiraExtConfig.getGlobalConfig().setPattern("FOO-,BAR-");
     }
 
     @Test
-    public void testSaveConfig()
-            throws Exception
-    {
+    public void testSaveConfig() throws Exception {
         FreeStyleProject project = jenkinsRule.createFreeStyleProject();
-        JiraExtBuildStep builder = new JiraExtBuildStep(new FirstWordOfUpstreamCommitStrategy(),
-                Arrays.asList((JiraOperationExtension) new AddComment(true, "Hello World")));
+        JiraExtBuildStep builder =
+                new JiraExtBuildStep(new FirstWordOfUpstreamCommitStrategy(), Arrays.asList((JiraOperationExtension)
+                        new AddComment(true, "Hello World")));
         project.getBuildersList().add(builder);
 
-        jenkinsRule.submit(jenkinsRule.createWebClient().getPage(project, "configure").getFormByName("config"));
+        jenkinsRule.submit(
+                jenkinsRule.createWebClient().getPage(project, "configure").getFormByName("config"));
 
         JiraExtBuildStep after = project.getBuildersList().get(JiraExtBuildStep.class);
         jenkinsRule.assertEqualBeans(builder, after, "issueStrategy");
     }
-
 }

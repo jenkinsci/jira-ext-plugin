@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -20,6 +20,13 @@ package org.jenkinsci.plugins.jiraext.svc.impl;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import net.rcarz.jiraclient.Field;
 import net.rcarz.jiraclient.Issue;
 import net.rcarz.jiraclient.JiraClient;
@@ -33,31 +40,19 @@ import org.apache.commons.lang3.Validate;
 import org.jenkinsci.plugins.jiraext.svc.JiraClientFactory;
 import org.jenkinsci.plugins.jiraext.svc.JiraClientSvc;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
-
 /**
  * @author dalvizu
  */
 @Singleton
-public final class JiraClientSvcImpl
-    implements JiraClientSvc
-{
+public final class JiraClientSvcImpl implements JiraClientSvc {
 
     private Logger logger = Logger.getLogger(getClass().getSimpleName());
 
     private JiraClientFactory jiraClientFactory;
 
     @Override
-    public JiraClient newJiraClient()
-    {
-        if (jiraClientFactory == null)
-        {
+    public JiraClient newJiraClient() {
+        if (jiraClientFactory == null) {
             throw new RuntimeException("Service not injected correctly wtf");
         }
 
@@ -65,14 +60,12 @@ public final class JiraClientSvcImpl
     }
 
     @Inject
-    public void setJiraClientFactory( JiraClientFactory jiraClientFactory)
-    {
+    public void setJiraClientFactory(JiraClientFactory jiraClientFactory) {
         this.jiraClientFactory = jiraClientFactory;
     }
 
     @Override
-    public void addCommentToTicket(String jiraIssueKey, String comment) throws JiraException
-    {
+    public void addCommentToTicket(String jiraIssueKey, String comment) throws JiraException {
         logger.fine("Add comment to ticket: " + jiraIssueKey + " comment: " + comment);
         JiraClient client = newJiraClient();
         Issue issue = client.getIssue(jiraIssueKey);
@@ -81,21 +74,16 @@ public final class JiraClientSvcImpl
     }
 
     @Override
-    public void addLabelToTicket(String jiraIssueKey, String labelsToAdd) throws JiraException
-    {
+    public void addLabelToTicket(String jiraIssueKey, String labelsToAdd) throws JiraException {
         logger.fine("Add label to ticket: " + jiraIssueKey + " label: " + labelsToAdd);
 
         JiraClient client = newJiraClient();
         Issue issue = client.getIssue(jiraIssueKey);
         Validate.notNull(issue);
-        for (String labelToAdd : labelsToAdd.split(" "))
-        {
-            if (issue.getLabels().contains(labelToAdd))
-            {
+        for (String labelToAdd : labelsToAdd.split(" ")) {
+            if (issue.getLabels().contains(labelToAdd)) {
                 logger.fine("Label already exists on ticket, skipping");
-            }
-            else
-            {
+            } else {
                 logger.fine("Adding label: " + labelToAdd);
                 issue.update().fieldAdd(Field.LABELS, labelToAdd).execute();
             }
@@ -103,8 +91,7 @@ public final class JiraClientSvcImpl
     }
 
     @Override
-    public void changeWorkflowOfTicket(String jiraIssueKey, String transitionName) throws JiraException
-    {
+    public void changeWorkflowOfTicket(String jiraIssueKey, String transitionName) throws JiraException {
         logger.fine("Transition ticket: " + jiraIssueKey + " transition name: " + transitionName);
         JiraClient jiraClient = newJiraClient();
         Issue issue = jiraClient.getIssue(jiraIssueKey);
@@ -113,12 +100,8 @@ public final class JiraClientSvcImpl
     }
 
     @Override
-    public void updateStringField(String jiraIssueKey, String jiraFieldName,
-                            String content)
-            throws JiraException
-    {
-        logger.fine("Update ticket: " + jiraIssueKey + " field name: " + jiraFieldName + " with content " + content);
-
+    public void updateStringField(String jiraIssueKey, String jiraFieldName, String content) throws JiraException {
+        logger.fine("Update ticket: " + jiraIssueKey + " field name: " + jiraFieldName + " with values " + content);
         JiraClient client = newJiraClient();
         Issue issue = client.getIssue(jiraIssueKey);
         Validate.notNull(issue);
@@ -127,21 +110,19 @@ public final class JiraClientSvcImpl
 
     @Override
     public void updateMultiSelectField(String jiraIssueKey, String jiraFieldName, String... values)
-            throws JiraException
-    {
-        logger.fine("Update ticket: " + jiraIssueKey + " field name: " + jiraFieldName + " with values " + values);
+            throws JiraException {
+        logger.fine("Update ticket: " + jiraIssueKey + " field name: " + jiraFieldName + " with values "
+                + Arrays.toString(values));
 
         JiraClient client = newJiraClient();
         Issue issue = client.getIssue(jiraIssueKey);
         Validate.notNull(issue);
         RestClient restClient = client.getRestClient();
-        try
-        {
+        try {
             JSONObject payload = new JSONObject();
             JSONObject fields = new JSONObject();
             JSONArray valueList = new JSONArray();
-            for (String value : values)
-            {
+            for (String value : values) {
                 JSONObject shittyApi = new JSONObject();
                 shittyApi.put("value", value);
                 valueList.add(shittyApi);
@@ -149,9 +130,7 @@ public final class JiraClientSvcImpl
             fields.put(jiraFieldName, valueList);
             payload.put("fields", fields);
             restClient.put("/rest/api/latest/issue/" + jiraIssueKey, payload);
-        }
-        catch (Throwable t)
-        {
+        } catch (Throwable t) {
             String msg = "Error updating multi-select issue field";
             logger.log(Level.WARNING, msg, t);
             throw new JiraException(msg, t);
@@ -159,9 +138,7 @@ public final class JiraClientSvcImpl
     }
 
     @Override
-    public void addLabelToField(String jiraIssueKey, String jiraFieldName, String fieldContent)
-            throws JiraException
-    {
+    public void addLabelToField(String jiraIssueKey, String jiraFieldName, String fieldContent) throws JiraException {
         logger.fine("Update ticket: " + jiraIssueKey + " field name: " + jiraFieldName + " add values " + fieldContent);
 
         JiraClient client = newJiraClient();
@@ -175,19 +152,15 @@ public final class JiraClientSvcImpl
     }
 
     @Override
-    public void addFixVersion(String jiraIssueKey, String newFixVersion)
-            throws JiraException
-    {
+    public void addFixVersion(String jiraIssueKey, String newFixVersion) throws JiraException {
         logger.fine("Add fix version " + newFixVersion + " to ticket: " + jiraIssueKey);
         JiraClient client = newJiraClient();
         Issue issue = client.getIssue(jiraIssueKey);
         Validate.notNull(issue);
         List<Version> existingVersions = issue.getFixVersions();
-        for (Version version : existingVersions)
-        {
+        for (Version version : existingVersions) {
             logger.fine("found version: " + version.getName() + " id: " + version.getId());
-            if (version.getName().equals(newFixVersion))
-            {
+            if (version.getName().equals(newFixVersion)) {
                 logger.fine("Fix version is already on the ticket, skipping");
                 return;
             }
@@ -204,39 +177,32 @@ public final class JiraClientSvcImpl
     }
 
     @Override
-    public Map<String, String> getJiraFields(String issueKey)
-            throws JiraException
-    {
+    public Map<String, String> getJiraFields(String issueKey) throws JiraException {
         logger.fine("Get JIRA field ids for key: " + issueKey);
         Map<String, String> result = new HashMap<>();
         JiraClient client = newJiraClient();
         RestClient restClient = client.getRestClient();
         try {
-            JSONObject json = (JSONObject)restClient.get("/rest/api/latest/issue/" + issueKey);
+            JSONObject json = (JSONObject) restClient.get("/rest/api/latest/issue/" + issueKey);
             JSONObject fields = (JSONObject) json.get("fields");
 
-            for (Object key : fields.keySet())
-            {
-                String fieldName = (String)key;
+            for (Object key : fields.keySet()) {
+                String fieldName = (String) key;
                 String fieldValue = "null";
-                if (fields.get(fieldName) != null)
-                {
+                if (fields.get(fieldName) != null) {
                     fieldValue = fields.get(fieldName).toString();
                 }
                 result.put(fieldName, fieldValue);
             }
 
             return result;
-        }
-        catch (Throwable t) {
+        } catch (Throwable t) {
             throw new JiraException("Exception getting fields for JIRA issue", t);
         }
     }
 
     @Override
-    public Object getFieldValue(String jiraTicket, String jiraFieldId)
-            throws JiraException
-    {
+    public Object getFieldValue(String jiraTicket, String jiraFieldId) throws JiraException {
         return newJiraClient().getIssue(jiraTicket).getField(jiraFieldId);
     }
 
@@ -247,18 +213,15 @@ public final class JiraClientSvcImpl
      * @return the first Version with the given name
      * @throws JiraException when no Version with that name exists
      */
-    private Version getVersion(List<Version> projectVersions, String name)
-        throws JiraException
-    {
+    private Version getVersion(List<Version> projectVersions, String name) throws JiraException {
         List<String> foundVersionNames = new ArrayList();
-        for (Version version : projectVersions)
-        {
-            if (name.equals(version.getName()))
-            {
+        for (Version version : projectVersions) {
+            if (name.equals(version.getName())) {
                 foundVersionNames.add(version.getName());
                 return version;
             }
         }
-        throw new JiraException("Unable to find version with name: " + name + ", only found versions named: " + foundVersionNames);
+        throw new JiraException(
+                "Unable to find version with name: " + name + ", only found versions named: " + foundVersionNames);
     }
 }

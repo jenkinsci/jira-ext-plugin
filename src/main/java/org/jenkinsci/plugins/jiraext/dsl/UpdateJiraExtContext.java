@@ -8,7 +8,7 @@
  * with the License.  You may obtain a copy of the License at
  *
  * http://www.apache.org/licenses/LICENSE-2.0
-
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -19,21 +19,17 @@
 package org.jenkinsci.plugins.jiraext.dsl;
 
 import hudson.Extension;
+import java.util.List;
 import javaposse.jobdsl.dsl.Context;
 import javaposse.jobdsl.plugin.ContextExtensionPoint;
 import org.jenkinsci.plugins.jiraext.view.IssueStrategyExtension;
 import org.jenkinsci.plugins.jiraext.view.JiraOperationExtension;
 
-import java.util.List;
-
 /**
  * @author dalvizu
  */
-@Extension(optional=true)
-public class UpdateJiraExtContext
-        extends ContextExtensionPoint
-        implements Context
-{
+@Extension(optional = true)
+public class UpdateJiraExtContext extends ContextExtensionPoint implements Context {
     IssueStrategyExtension issueStrategy;
 
     List<JiraOperationExtension> extensions;
@@ -49,5 +45,4 @@ public class UpdateJiraExtContext
         executeInContext(closure, context);
         extensions = context.extensions;
     }
-
 }
