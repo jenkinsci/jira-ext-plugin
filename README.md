@@ -4,7 +4,7 @@
 [![Jenkins Plugin Installs](https://img.shields.io/jenkins/plugin/i/jira-ext.svg?color=blue)](https://plugins.jenkins.io/jira-ext/)
 [![GitHub license](https://img.shields.io/github/license/jenkinsci/jira-ext-plugin.svg)](LICENSE)
 
-[![Build Status](https://ci.jenkins.io/job/Plugins/job/jira-ext-plugin/job/master/lastBuild/badge/icon)](https://ci.jenkins.io/job/Plugins/job/jira-ext-plugin/job/master/lastBuild/)
+[![Build Status](https://ci.jenkins.io/buildStatus/icon?job=Plugins%2Fjira-ext-plugin%2Fmaster)](https://ci.jenkins.io/job/Plugins/job/jira-ext-plugin/job/master/)
 
 <a href="https://jenkins.io">
     <img width="400" src="https://www.jenkins.io/images/jenkins-logo-title-dark.svg" alt="Jenkins logo">
