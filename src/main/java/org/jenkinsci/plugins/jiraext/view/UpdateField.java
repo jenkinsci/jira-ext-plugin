@@ -36,6 +36,8 @@ import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.ForwardToView;
 import org.kohsuke.stapler.HttpResponse;
 import org.kohsuke.stapler.QueryParameter;
+import jenkins.model.Jenkins;
+import org.kohsuke.stapler.interceptor.RequirePOST;
 
 /**
  * Update a Field on an Issue
@@ -106,7 +108,9 @@ public class UpdateField extends JiraOperationExtension {
             return jiraClientSvc;
         }
 
+        @RequirePOST
         public HttpResponse doQueryJiraFields(@QueryParameter String issueKey) {
+            Jenkins.get().checkPermission(Jenkins.ADMINISTER);
             try {
                 if (!JiraExtConfig.getGlobalConfig().isJiraConfigComplete()) {
                     return FormValidation.error("JIRA settings are not set in global config");
